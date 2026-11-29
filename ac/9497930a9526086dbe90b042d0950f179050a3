@@ -1,0 +1,24 @@
+.config/zsh/.zshrc
+  s_f3cabc937e134c::t_886076a0043c55 41-44
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ac9497930a9526086dbe90b042d0950f179050a3",
+  "prompts": {},
+  "humans": {
+    "h_cca6aa2712613d": {
+      "author": "jesse goodier <31039225+jessegoodier@users.noreply.github.com>"
+    }
+  },
+  "sessions": {
+    "s_f3cabc937e134c": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "4e1f2e8a-117c-46ce-99ef-bbe8b0f0c0e0",
+        "model": "grok-4.7"
+      },
+      "human_author": "jesse goodier <31039225+jessegoodier@users.noreply.github.com>"
+    }
+  }
+}
