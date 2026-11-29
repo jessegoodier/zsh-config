@@ -38,3 +38,7 @@ fi
 if [[ -d $HOME/.antigravity-ide/antigravity-ide/bin ]]; then
 	path=($HOME/.antigravity-ide/antigravity-ide/bin $path)
 fi
+
+if [[ -d $HOME/.local/bin ]]; then
+	path=($HOME/.local/bin $path)
+fi
