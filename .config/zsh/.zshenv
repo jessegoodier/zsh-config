@@ -28,6 +28,10 @@ export DOCKER_CLI_HINTS=false
 # Keep venv activate from prefixing the prompt with (env-name)
 export VIRTUAL_ENV_DISABLE_PROMPT=1
 
+# Keep Claude Code from replacing the terminal title; the zsh preexec hook
+# already sets it to "(claude) <cwd> <host>"
+export CLAUDE_CODE_DISABLE_TERMINAL_TITLE=1
+
 # Default editor and pager
 export EDITOR=nvim
 export VISUAL=$EDITOR
