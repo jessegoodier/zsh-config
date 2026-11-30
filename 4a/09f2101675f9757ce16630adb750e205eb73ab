@@ -1,0 +1,32 @@
+iterm2/zsh-config.json
+  s_f3cabc937e134c::t_6ac79a3374c0d2 508
+  s_f3cabc937e134c::t_ef539e49e5492a 509
+  s_f3cabc937e134c::t_a182ffd0cb5263 723
+  s_f3cabc937e134c::t_51660bfb711b62 27
+.config/zsh/config/prompt.zsh
+  s_f3cabc937e134c::t_f7b12928f0fb58 98
+  s_f3cabc937e134c::t_5c82cf5774a3a2 200
+  s_f3cabc937e134c::t_045287c2232bef 99-103
+  s_f3cabc937e134c::t_18babb6179d1fb 190,192
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4a09f2101675f9757ce16630adb750e205eb73ab",
+  "prompts": {},
+  "humans": {
+    "h_cca6aa2712613d": {
+      "author": "jesse goodier <31039225+jessegoodier@users.noreply.github.com>"
+    }
+  },
+  "sessions": {
+    "s_f3cabc937e134c": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "4e1f2e8a-117c-46ce-99ef-bbe8b0f0c0e0",
+        "model": "grok-4.7"
+      },
+      "human_author": "jesse goodier <31039225+jessegoodier@users.noreply.github.com>"
+    }
+  }
+}
