@@ -38,3 +38,6 @@ fi
 if [[ -d $HOME/.antigravity-ide/antigravity-ide/bin ]]; then
 	path=($HOME/.antigravity-ide/antigravity-ide/bin $path)
 fi
+
+# Added by Kiro CLI
+case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="${PATH:+$PATH:}$HOME/.local/bin" ;; esac

@@ -94,3 +94,112 @@ precmd() {
 PROMPT=$'\n${KUBE_INFO}%B%F{blue}${PATH_INFO}%f%b ${GIT_INFO}\n${CMD_STATUS} '
 RPROMPT=
 PROMPT_EOL_MARK='↩'
+
+# --- Terminal title: (<app>) <cwd> <short-host> ---
+# Standard OSC 0 sets the title in terminals that honor it. iTerm2 ignores
+# those sequences (Allow Title Setting is off in the zsh-config profile), so
+# Claude Code and Codex cannot replace it. The profile's custom window and
+# tab titles use the same string, filled from the live job name plus user.cwd
+# and user.host published here.
+typeset -g _TITLE_HOST=${${HOST%%.*}//[[:cntrl:]]/}
+typeset -ga _TITLE_B64_CHARS=({A..Z} {a..z} {0..9} + /)
+typeset -g _TITLE_CWD= _TITLE_LAST_PWD= _ITERM_HOST_B64= _ITERM_CWD_B64=
+typeset -gi _IS_ITERM=0
+[[ ( ${TERM_PROGRAM-} == iTerm.app || ${LC_TERMINAL-} == iTerm2 ) && -z ${TMUX-} ]] && _IS_ITERM=1
+
+_title_b64() {
+	emulate -L zsh
+	setopt nomultibyte
+	local s=$1 out= c
+	local -i i=1 n=${#s} b1 b2 b3
+	while (( i <= n )); do
+		c=$s[i]; b1=$(( #c ))
+		if (( i + 1 <= n )); then c=$s[i+1]; b2=$(( #c )); else b2=0; fi
+		if (( i + 2 <= n )); then c=$s[i+2]; b3=$(( #c )); else b3=0; fi
+		out+=${_TITLE_B64_CHARS[(( (b1 >> 2) + 1 ))]}${_TITLE_B64_CHARS[(( (((b1 & 3) << 4) | (b2 >> 4)) + 1 ))]}
+		(( i + 1 <= n )) && out+=${_TITLE_B64_CHARS[(( (((b2 & 15) << 2) | (b3 >> 6)) + 1 ))]} || out+="="
+		(( i + 2 <= n )) && out+=${_TITLE_B64_CHARS[(( (b3 & 63) + 1 ))]} || out+="="
+		(( i += 3 ))
+	done
+	REPLY=$out
+}
+
+(( _IS_ITERM )) && { _title_b64 "$_TITLE_HOST"; _ITERM_HOST_B64=$REPLY }
+
+_refresh_title_cwd() {
+	[[ $PWD == ${_TITLE_LAST_PWD-} ]] && return
+	_TITLE_LAST_PWD=$PWD
+	if [[ $PWD == $HOME ]]; then
+		_TITLE_CWD='~'
+	else
+		_TITLE_CWD=${PWD:t}
+		[[ -z $_TITLE_CWD ]] && _TITLE_CWD=/
+	fi
+	_TITLE_CWD=${_TITLE_CWD//[[:cntrl:]]/}
+	if (( _IS_ITERM )); then
+		_title_b64 "$_TITLE_CWD"
+		_ITERM_CWD_B64=$REPLY
+	fi
+}
+
+_term_title_cmd() {
+	emulate -L zsh
+	local -a words=(${(z)1})
+	local w
+	local -i expanded_job=0
+	while (( $#words )); do
+		w=$words[1]
+		shift words
+		case $w in
+			*=* | '(' | '{' | '!' | sudo | command | builtin | exec | nocorrect | noglob | time | nohup | env)
+				continue
+				;;
+			-*)
+				continue
+				;;
+			fg)
+				if (( ! expanded_job++ )); then
+					w=${jobtexts[${${words[1]-}#%}:-+]-}
+					[[ -n $w ]] && { words=(${(z)w}); continue }
+				fi
+				;;
+			%?*)
+				if (( ! expanded_job++ )); then
+					w=${jobtexts[${w#%}]-}
+					[[ -n $w ]] && { words=(${(z)w}); continue }
+				fi
+				;;
+		esac
+		REPLY=${${w:t}//[[:cntrl:]]/}
+		[[ -n $REPLY ]] || REPLY=zsh
+		return
+	done
+	REPLY=zsh
+}
+
+_term_title_chpwd() {
+	_refresh_title_cwd
+	(( _IS_ITERM )) && [[ -t 1 && ${TERM-} != dumb ]] &&
+		print -rn -- $'\e]1337;SetUserVar=cwd='${_ITERM_CWD_B64}$'\a'
+}
+
+_term_title_precmd() {
+	[[ -t 1 && ${TERM-} != dumb ]] || return 0
+	_refresh_title_cwd
+	if (( _IS_ITERM )); then
+		print -rn -- $'\e]1337;SetUserVar=cwd='${_ITERM_CWD_B64}$'\a\e]1337;SetUserVar=host='${_ITERM_HOST_B64}$'\a\e]0;(zsh) '${_TITLE_CWD}' '${_TITLE_HOST}$'\a'
+	else
+		print -rn -- $'\e]0;(zsh) '${_TITLE_CWD}' '${_TITLE_HOST}$'\a'
+	fi
+}
+
+_term_title_preexec() {
+	[[ -t 1 && ${TERM-} != dumb ]] || return 0
+	_refresh_title_cwd
+	_term_title_cmd "${2:-$1}"
+	print -rn -- $'\e]0;('${REPLY}') '${_TITLE_CWD}' '${_TITLE_HOST}$'\a'
+}
+
+add-zsh-hook chpwd _term_title_chpwd
+add-zsh-hook precmd _term_title_precmd
+add-zsh-hook preexec _term_title_preexec
