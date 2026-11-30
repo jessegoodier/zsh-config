@@ -95,11 +95,12 @@ PROMPT=$'\n${KUBE_INFO}%B%F{blue}${PATH_INFO}%f%b ${GIT_INFO}\n${CMD_STATUS} '
 RPROMPT=
 PROMPT_EOL_MARK='↩'
 
-# --- Terminal title: <app>/<cwd> <short-host> ---
-# Standard OSC 0 sets session/window title across terminals (and split panes or
-# pre-existing tabs in iTerm2). Under iTerm2, also publish user.cwd and
-# user.host via OSC 1337 so Custom Tab Title can pair live jobName with the
-# directory basename and short hostname without TUI apps clobbering the title.
+# --- Terminal title: (<app>) <cwd> <short-host> ---
+# Standard OSC 0 sets the title in terminals that honor it. iTerm2 ignores
+# those sequences (Allow Title Setting is off in the zsh-config profile), so
+# Claude Code and Codex cannot replace it. The profile's custom window and
+# tab titles use the same string, filled from the live job name plus user.cwd
+# and user.host published here.
 typeset -g _TITLE_HOST=${${HOST%%.*}//[[:cntrl:]]/}
 typeset -ga _TITLE_B64_CHARS=({A..Z} {a..z} {0..9} + /)
 typeset -g _TITLE_CWD= _TITLE_LAST_PWD= _ITERM_HOST_B64= _ITERM_CWD_B64=
@@ -186,9 +187,9 @@ _term_title_precmd() {
 	[[ -t 1 && ${TERM-} != dumb ]] || return 0
 	_refresh_title_cwd
 	if (( _IS_ITERM )); then
-		print -rn -- $'\e]1337;SetUserVar=cwd='${_ITERM_CWD_B64}$'\a\e]1337;SetUserVar=host='${_ITERM_HOST_B64}$'\a\e]0;zsh/'${_TITLE_CWD}' '${_TITLE_HOST}$'\a'
+		print -rn -- $'\e]1337;SetUserVar=cwd='${_ITERM_CWD_B64}$'\a\e]1337;SetUserVar=host='${_ITERM_HOST_B64}$'\a\e]0;(zsh) '${_TITLE_CWD}' '${_TITLE_HOST}$'\a'
 	else
-		print -rn -- $'\e]0;zsh/'${_TITLE_CWD}' '${_TITLE_HOST}$'\a'
+		print -rn -- $'\e]0;(zsh) '${_TITLE_CWD}' '${_TITLE_HOST}$'\a'
 	fi
 }
 
@@ -196,7 +197,7 @@ _term_title_preexec() {
 	[[ -t 1 && ${TERM-} != dumb ]] || return 0
 	_refresh_title_cwd
 	_term_title_cmd "${2:-$1}"
-	print -rn -- $'\e]0;'${REPLY}'/'${_TITLE_CWD}' '${_TITLE_HOST}$'\a'
+	print -rn -- $'\e]0;('${REPLY}') '${_TITLE_CWD}' '${_TITLE_HOST}$'\a'
 }
 
 add-zsh-hook chpwd _term_title_chpwd

@@ -24,6 +24,7 @@
         "Green Component": 0.578912079334259,
         "Red Component": 0.24512207508087158
       },
+      "Allow Title Setting": false,
       "Ambiguous Double Width": false,
       "Ansi 0 Color": {
         "Alpha Component": 1,
@@ -504,7 +505,8 @@
       },
       "Custom Command": "No",
       "Custom Directory": "No",
-      "Custom Tab Title": "\\(currentSession.jobName?)/\\(currentSession.user.cwd?) \\(currentSession.user.host?)",
+      "Custom Tab Title": "(\\(currentSession.jobName?)) \\(currentSession.user.cwd?) \\(currentSession.user.host?)",
+      "Custom Window Title": "(\\(currentSession.jobName?)) \\(currentSession.user.cwd?) \\(currentSession.user.host?)",
       "Description": "Default",
       "Disable Auto Frame": true,
       "Disable Window Resizing": false,
@@ -718,6 +720,7 @@
       "Use Cursor Guide (Dark)": false,
       "Use Cursor Guide (Light)": false,
       "Use Custom Tab Title": true,
+      "Use Custom Window Title": true,
       "Use Italic Font": true,
       "Use Non-ASCII Font": false,
       "Use Selected Text Color (Dark)": true,
