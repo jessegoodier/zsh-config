@@ -43,5 +43,8 @@ if [[ -d $HOME/.antigravity-ide/antigravity-ide/bin ]]; then
 	path=($HOME/.antigravity-ide/antigravity-ide/bin $path)
 fi
 
+# Vite+ (https://viteplus.dev): PATH, vp wrapper, completions
+[[ -r $XDG_CONFIG_HOME/vite-plus/env ]] && source "$XDG_CONFIG_HOME/vite-plus/env"
+
 # Added by Kiro CLI
 case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="${PATH:+$PATH:}$HOME/.local/bin" ;; esac
