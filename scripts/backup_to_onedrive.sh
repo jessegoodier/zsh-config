@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+umask 077
 HOME_DIR="${HOME:?HOME is not set}"
 SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 LOG_FILE="$HOME_DIR/Library/Logs/zsh-config-backup.log"
@@ -58,22 +59,31 @@ fi
 timestamp="$(date +%Y-%m-%d_%H%M%S)"
 archive="$DEST_DIR/zsh-config-backup_${timestamp}.tgz"
 
-# launchd does not inherit zsh's unexported HISTFILE; use this setup's default.
-history_file="${HISTFILE:-${XDG_CACHE_HOME:-$HOME_DIR/.cache}/zsh/history}"
-history_args=()
-if [ -f "$history_file" ]; then
-    history_tmp="$(mktemp -d)"
-    trap 'rm -rf "$history_tmp"' EXIT
-    cp "$history_file" "$history_tmp/zsh-history"
-    history_args=(-C "$history_tmp" zsh-history)
-fi
+tmp_archive="$(mktemp "$DEST_DIR/.zsh-config-backup.XXXXXXXX")"
+trap 'rm -f -- "$tmp_archive"' EXIT
 
-if tar --exclude=".venv" --exclude=".git" --exclude="target" -czf "$archive" -C "$(dirname "$SRC_DIR")" "$(basename "$SRC_DIR")" ${history_args[@]+"${history_args[@]}"}; then
+# Save local edits to tracked files. Avoid descending into directories if a
+# tracked path has been replaced locally, and skip known private paths.
+if git -C "$SRC_DIR" ls-files -z --cached --deduplicate |
+    while IFS= read -r -d '' file; do
+        case "/$file" in
+            */backups/*|*/.env*|*/.zsh-config-private.zsh|*/.zsh_history) continue ;;
+        esac
+        parent="$file"
+        while [[ $parent = */* ]]; do
+            parent="${parent%/*}"
+            [ ! -L "$SRC_DIR/$parent" ] || continue 2
+        done
+        if [ -f "$SRC_DIR/$file" ] || [ -L "$SRC_DIR/$file" ]; then
+            printf './%s/%s\0' "${SRC_DIR##*/}" "$file"
+        fi
+    done |
+    tar -czf "$tmp_archive" -C "${SRC_DIR%/*}" --no-recursion --null -T - &&
+    mv -f -- "$tmp_archive" "$archive"; then
     size="$(du -h "$archive" | cut -f1)"
     log "created $archive ($size)"
     say "created $archive ($size)"
 else
-    rm -f "$archive"
     fail "could not create $archive"
 fi
 

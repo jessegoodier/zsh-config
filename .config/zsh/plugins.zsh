@@ -117,14 +117,12 @@ update-plugin() {
 				exit 1
 			}
 
-			if ! git -C "$dir" fetch --depth=1 --quiet origin 2>/dev/null; then
+			if ! git -C "$dir" fetch --quiet origin 2>/dev/null; then
 				print -P "⎔ ${(r:29:)name} %F{red}✗ fetch failed%f"
 				exit 1
 			fi
 
-			# Prefer clean fast-forward, fall back to hard reset
-			if ! git -C "$dir" merge --ff-only --quiet FETCH_HEAD 2>/dev/null &&
-				! git -C "$dir" reset --hard --quiet FETCH_HEAD 2>/dev/null; then
+			if ! git -C "$dir" merge --ff-only --quiet FETCH_HEAD 2>/dev/null; then
 				print -P "⎔ ${(r:29:)name} %F{red}✗ update failed%f"
 				exit 1
 			fi
@@ -156,7 +154,6 @@ plugin-path zsh-users zsh-completions               >/dev/null
 plugin-path aloxaf fzf-tab                          >/dev/null
 plugin-path zsh-users zsh-autosuggestions           >/dev/null
 plugin-path zsh-users zsh-history-substring-search  >/dev/null
-plugin-path houssamouhra colored-man-pages          >/dev/null
 
 # Ensure zsh-patina is cloned + built early (so the binary is ready)
 load-zsh-patina >/dev/null
@@ -181,7 +178,6 @@ source "$(plugin-path zsh-users zsh-history-substring-search)"
 zsh-defer -c "
 source \"$(plugin-path aloxaf fzf-tab)\"
 source \"$(plugin-path zsh-users zsh-autosuggestions)\"
-source \"$(plugin-path houssamouhra colored-man-pages)\"
 eval \"\$(\"$ZSH_PATINA_PATH\" activate)\"
 if (( ! \$+functions[_zsh-patina] )); then
 	eval \"\$(\"$ZSH_PATINA_PATH\" completion)\"

@@ -65,16 +65,20 @@ _refresh_path_info() {
 
 # Full path, replacing $HOME with ~
 path_prompt() {
-	print -rn -- "${(%):-%~}"
+	local display_path=${(%):-%~}
+	display_path=${display_path//[[:cntrl:]]/}
+	print -rn -- "${display_path//\%/%%}"
 }
 
 # Called by gitstatus when the async result arrives
 _gitstatus_async_update() {
+	local old_git=$GIT_INFO old_path=$PATH_INFO
 	GIT_INFO=$(git_prompt)
 	_refresh_path_info
 	# Only redraw if something visible changed
-	[[ $GIT_INFO != $old_git || $PATH_INFO != ${_LAST_PATH_INFO-} ]] && zle && zle reset-prompt
-	_LAST_PATH_INFO=$PATH_INFO
+	if [[ $GIT_INFO != $old_git || $PATH_INFO != $old_path ]] && zle; then
+		zle reset-prompt
+	fi
 }
 
 precmd() {
@@ -142,6 +146,11 @@ _refresh_title_cwd() {
 	fi
 }
 
+_term_title_job() {
+	local spec=${1:-%+}
+	{ REPLY=${jobtexts[$spec]-}; } 2>/dev/null
+}
+
 _term_title_cmd() {
 	emulate -L zsh
 	local -a words=(${(z)1})
@@ -159,14 +168,14 @@ _term_title_cmd() {
 				;;
 			fg)
 				if (( ! expanded_job++ )); then
-					w=${jobtexts[${${words[1]-}#%}:-+]-}
-					[[ -n $w ]] && { words=(${(z)w}); continue }
+					_term_title_job "${words[1]-}"
+					[[ -n $REPLY ]] && { words=(${(z)REPLY}); continue }
 				fi
 				;;
-			%?*)
+			%*)
 				if (( ! expanded_job++ )); then
-					w=${jobtexts[${w#%}]-}
-					[[ -n $w ]] && { words=(${(z)w}); continue }
+					_term_title_job "$w"
+					[[ -n $REPLY ]] && { words=(${(z)REPLY}); continue }
 				fi
 				;;
 		esac
