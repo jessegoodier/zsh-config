@@ -2,7 +2,7 @@
 # (zsh aliases shadow functions; deferred OMZ plugins load after the first source.)
 () {
 	local n
-	for n in z y extract tar-cwd port myip pingmap weather uvi nai kai kla klap klaf \
+	for n in y extract tar-cwd port myip pingmap weather uvi nai kai kla klap klaf \
 		cat ll l la ls scan_image password_gen mdcd mdtmpcd kpf ksd kgpv ki
 	do
 		unalias "$n" 2>/dev/null
@@ -18,34 +18,35 @@ C_YELLOW=${fg[yellow]}
 C_CYAN=${fg[cyan]}
 C_NC=${reset_color}
 
-# zoxide integration
-z() {
-	unset -f z
-	eval "$(zoxide init zsh)"
-	z "$@"
+brewup() {
+	local token
+	token=$(gh auth token) || return
+	HOMEBREW_GITHUB_API_TOKEN=$token brew update &&
+		HOMEBREW_GITHUB_API_TOKEN=$token brew upgrade
 }
 
 # open yazi either at the given directory or at the one zoxide suggests.
 # On exit, cd into whatever directory yazi was in when you quit.
 y() {
-	local cwd
-	cwd=$(mktemp)
-
-	local target
-	if [[ -n $1 ]]; then
-		if [ -d "$1" ]; then
-			target="$1"
-		else
-			target="$(zoxide query "$1")"
+	local cwd target dir
+	cwd=$(mktemp) || return
+	{
+		if [[ -n $1 ]]; then
+			if [[ -d $1 ]]; then
+				target=$1
+			else
+				target=$(zoxide query -- "$1") || return
+			fi
 		fi
-	fi
 
-	yazi ${target:+"$target"} --cwd-file="$cwd"
-
-	local dir
-	dir=$(cat -- "$cwd")
-	rm -f -- "$cwd"
-	[[ -n $dir && $dir != "$PWD" ]] && builtin cd -- "$dir"
+		yazi ${target:+"$target"} --cwd-file="$cwd" || return
+		dir=$(<"$cwd")
+		if [[ -n $dir && $dir != "$PWD" ]]; then
+			builtin cd -- "$dir"
+		fi
+	} always {
+		rm -f -- "$cwd"
+	}
 }
 
 # Extract one or more archive files based on their extension
@@ -57,51 +58,52 @@ extract() {
 		return 0
 	fi
 
-	local file mnt rc=0
+	local file archive mnt rc=0
 	for file in "$@"; do
 		if [[ ! -f "$file" ]]; then
-			echo "${C_RED}❌ '$file' is not a valid file.${C_NC}"
+			print -ru2 -- "${C_RED}❌ '$file' is not a valid file.${C_NC}"
 			rc=1
 			continue
 		fi
 
-		echo "${C_CYAN}Extracting '$file'...${C_NC}"
+		print -r -- "${C_CYAN}Extracting '$file'...${C_NC}"
+		# Some extractors don't support --. Keep relative paths from looking like options.
+		archive=$file
+		[[ $archive == /* ]] || archive=./$archive
 		# Compound tar suffixes must precede their single-compression counterparts
 		case "$file" in
-			*.tar.lz4)   tar --use-compress-program=lz4 -xvf "$file" ;;
-			*.tar.br)    tar --use-compress-program=brotli -xvf "$file" ;;
-			*.tar.zst)   tar --use-compress-program=zstd -xvf "$file" ;;
+			*.tar.lz4)   tar --use-compress-program=lz4 -xvf "$archive" ;;
+			*.tar.br)    tar --use-compress-program=brotli -xvf "$archive" ;;
+			*.tar.zst)   tar --use-compress-program=zstd -xvf "$archive" ;;
 			*.tar|*.tar.bz2|*.tar.gz|*.tar.xz|*.tbz2|*.tgz|*.txz|*.cbt)
-			             tar -xvf "$file" ;;
-			*.bz2)       bunzip2 "$file" ;;
-			*.gz)        gunzip "$file" ;;
-			*.xz)        unxz "$file" ;;
-			*.lzma)      unlzma "$file" ;;
-			*.lz4)       lz4 -d "$file" ;;
-			*.zst)       zstd -d "$file" ;;
-			*.Z)         uncompress "$file" ;;
-			*.rar|*.cbr) unrar x -ad "$file" ;;
+			             tar -xvf "$archive" ;;
+			*.bz2)       bunzip2 -k "$archive" ;;
+			*.gz)        gunzip -k "$archive" ;;
+			*.xz)        unxz -k "$archive" ;;
+			*.lzma)      unlzma -k "$archive" ;;
+			*.lz4)       lz4 -d -k "$archive" ;;
+			*.zst)       zstd -d "$archive" ;;
+			*.Z)         gunzip -k "$archive" ;;
+			*.rar|*.cbr) unrar x -ad "$archive" ;;
 			*.zip|*.cbz|*.epub)
-			             unzip "$file" ;;
+			             unzip "$archive" ;;
 			*.7z|*.apk|*.arj|*.cab|*.cb7|*.chm|*.deb|*.iso|*.lzh|*.msi|*.pkg|*.rpm|*.udf|*.wim|*.xar|*.vhd)
-			             7z x "$file" ;;
-			*.exe)       cabextract "$file" ;;
-			*.cpio)      cpio -id <"$file" ;;
-			*.ace|*.cba) unace x "$file" ;;
-			*.zpaq)      zpaq x "$file" ;;
-			*.arc)       arc e "$file" ;;
-			*.appimage|*.AppImage)
-			             "${file:A}" --appimage-extract ;;
+			             7z x "$archive" ;;
+			*.exe)       cabextract "$archive" ;;
+			*.cpio)      cpio -id <"$archive" ;;
+			*.ace|*.cba) unace x "$archive" ;;
+			*.zpaq)      zpaq x "$archive" ;;
+			*.arc)       arc e "$archive" ;;
 			*.dmg)
-				mnt=$(mktemp -d) && hdiutil attach "$file" -mountpoint "$mnt" &&
+				mnt=$(mktemp -d) && hdiutil attach "$archive" -mountpoint "$mnt" &&
 					echo "Mounted at ${C_YELLOW}$mnt${C_NC} (detach with: hdiutil detach \"$mnt\")"
 				;;
 			*)
-				echo "${C_RED}❌ '$file' cannot be extracted via extract().${C_NC}"
+				print -ru2 -- "${C_RED}❌ '$file' cannot be extracted via extract().${C_NC}"
 				rc=1
 				continue
 				;;
-		esac || { echo "${C_RED}❌ Failed to extract '$file'.${C_NC}"; rc=1; }
+		esac || { print -ru2 -- "${C_RED}❌ Failed to extract '$file'.${C_NC}"; rc=1; }
 	done
 
 	(( rc == 0 )) && echo "${C_GREEN}✅ Extraction complete!${C_NC}"
@@ -116,7 +118,7 @@ tar-cwd() {
 		echo "${C_CYAN}📦 tar-cwd${C_NC}: Archive the current directory into the parent folder."
 		echo "Usage: ${C_YELLOW}tar-cwd${C_NC}"
 		echo "Skips: .venv, node_modules, and similar dependency/cache dirs."
-		echo "Includes: .git and other hidden folders."
+		echo "Includes: .git, vendor, and build output directories."
 		return 0
 	fi
 
@@ -144,7 +146,6 @@ tar-cwd() {
 		--exclude='*.egg-info'
 		--exclude='__pypackages__'
 		--exclude='.direnv'
-		--exclude='.cache'
 		--exclude='.npm'
 		--exclude='.yarn'
 		--exclude='.pnpm-store'
@@ -152,11 +153,6 @@ tar-cwd() {
 		--exclude='.next'
 		--exclude='.nuxt'
 		--exclude='.parcel-cache'
-		--exclude='dist'
-		--exclude='build'
-		--exclude='target'
-		--exclude='vendor'
-		--exclude='Pods'
 		--exclude='.bundle'
 		--exclude='.gradle'
 	)
@@ -164,7 +160,7 @@ tar-cwd() {
 	echo "${C_CYAN}Archiving ${C_YELLOW}${dir_name}${C_CYAN} → ${C_YELLOW}${archive}${C_NC}"
 	if tar -czvf "$archive" \
 		"${excludes[@]}" \
-		-C "$parent" "$dir_name"
+		-C "$parent" -- "$dir_name"
 	then
 		local size
 		size=$(du -h "$archive" | cut -f1)
@@ -188,18 +184,22 @@ port() {
 	fi
 
 	local target_port=$1
+	if [[ $target_port != <1-65535> ]]; then
+		print -ru2 -- "port: expected a port number from 1 to 65535"
+		return 2
+	fi
 	if [[ "$2" == "kill" ]]; then
-		echo "${C_RED}Attempting to kill process on port $target_port...${C_NC}"
-		local pid=$(lsof -t -i:"$target_port")
-		if [[ -n "$pid" ]]; then
-			kill -9 $pid
-			echo "${C_GREEN}✅ Process $pid killed successfully.${C_NC}"
-		else
-			echo "${C_YELLOW}⚠️  No process found running on port $target_port.${C_NC}"
+		local pids
+		pids=$(lsof -nP -t -iTCP:"$target_port" -sTCP:LISTEN)
+		if [[ -z $pids ]]; then
+			print -r -- "No TCP listeners found on port $target_port."
+			return 1
 		fi
+		kill -TERM -- ${(f)pids} || return
+		print -r -- "Sent SIGTERM to TCP listeners on port $target_port."
 	else
-		echo "${C_CYAN}Processes listening on port $target_port:${C_NC}"
-		lsof -i :"$target_port" || echo "${C_YELLOW}No active processes on this port.${C_NC}"
+		echo "${C_CYAN}Processes using port $target_port:${C_NC}"
+		lsof -nP -i :"$target_port" || echo "${C_YELLOW}No active processes on this port.${C_NC}"
 	fi
 }
 
@@ -216,12 +216,12 @@ myip() {
 	if [[ "$OSTYPE" == darwin* ]]; then
 		local_ip=$(route -n get default 2>/dev/null | awk '/interface:/{print $2}' | xargs ipconfig getifaddr 2>/dev/null)
 	else
-		local_ip=$(ip -4 -o route get 1 2>/dev/null | awk '{print $7; exit}')
+		local_ip=$(ip -4 -o route get 1 2>/dev/null | awk '{for (i = 1; i < NF; i++) if ($i == "src") {print $(i+1); exit}}')
 	fi
 	[[ -z "$local_ip" ]] && local_ip="127.0.0.1"
-	local public_ip=$(curl -s https://ifconfig.me)
-	local geo_info=$(curl -s "https://ipinfo.io/${public_ip}/city")
-	local country_info=$(curl -s "https://ipinfo.io/${public_ip}/country")
+	local public_ip=$(curl -fsS --max-time 10 https://ifconfig.me)
+	local geo_info=$(curl -fsS --max-time 10 "https://ipinfo.io/${public_ip}/city")
+	local country_info=$(curl -fsS --max-time 10 "https://ipinfo.io/${public_ip}/country")
 
 	echo "🏠 ${C_YELLOW}Local IP:${C_NC}  $local_ip"
 	echo "🌍 ${C_YELLOW}Public IP:${C_NC} $public_ip"
@@ -240,7 +240,7 @@ pingmap() {
 	local url="$1"
 
 	# Prepend https:// when the URL has no scheme
-	[[ "$url" != http* ]] && url="https://$url"
+	[[ $url != (http|https)://* ]] && url="https://$url"
 
 	echo "${C_CYAN}Mapping network route to: $url${C_NC}"
 	echo "----------------------------------------"
@@ -266,7 +266,7 @@ weather() {
 		return 0
 	fi
 
-	local format=""
+	local format="" arg
 	local args=()
 
 	for arg in "$@"; do
@@ -288,22 +288,26 @@ weather() {
 	loc="${loc// /+}"
 
 	echo "${C_CYAN}Fetching weather data...${C_NC}"
-	curl -s "https://wttr.in/${loc}${format}"
+	curl -fsS --max-time 10 "https://wttr.in/${loc}${format}"
 }
 
 uvi() {
-	uv venv --clear || return
-	source .venv/bin/activate || return
-	if [ -f "pyproject.toml" ]; then
-		uv sync --all-extras --active --upgrade
-	elif [ -f "requirements.txt" ]; then
-		uv pip install -r requirements.txt
-	elif [ -f "requirements-dev.txt" ]; then
-		uv pip install -r requirements-dev.txt
-	else
-		echo "No requirements file found"
+	if [[ ! -f pyproject.toml && ! -f requirements.txt && ! -f requirements-dev.txt ]]; then
+		print -ru2 -- "No requirements file found"
 		return 1
 	fi
+
+	if [[ -f pyproject.toml ]]; then
+		UV_PROJECT_ENVIRONMENT="$PWD/.venv" uv sync --all-extras --inexact || return
+	else
+		local requirements=requirements.txt
+		[[ -f $requirements ]] || requirements=requirements-dev.txt
+		if [[ ! -d .venv ]]; then
+			uv venv .venv || return
+		fi
+		uv pip install --python .venv/bin/python -r "$requirements" || return
+	fi
+	source .venv/bin/activate
 }
 nai() {
   helm template kubecost-nightly --repo https://kubecost.github.io/nightly-helm-chart kubecost \
@@ -349,9 +353,9 @@ cat() {
   fi
 }
 if [ "$(command -v eza)" ]; then
-  alias ll='eza -l --color always --icons -a -s type'
-  alias l='eza --color always --icons -a -s type'
-  alias la='eza -l --color always --icons -a -s type'
+  alias ll='eza -l --color auto --icons -a -s type'
+  alias l='eza --color auto --icons -a -s type'
+  alias la='ll'
   alias ls='eza -G  --color auto --icons -a -s type'
 fi
 scan_image() {
@@ -377,7 +381,7 @@ scan_image() {
       command trivy image --quiet --format json --exit-code 0 --ignore-unfixed \
         --severity CRITICAL,HIGH,MEDIUM,LOW "$image" > "$raw" || return
 
-      # command jq -M: aliases.zsh forces jq -C, which writes ANSI into .json files
+      # Keep ANSI color codes out of the saved JSON.
       command jq -M --arg img "$image" --arg type "$image_type" '
         {
           "image": $img,
@@ -440,12 +444,12 @@ password_gen() {
 	done
 }
 ### Make a directory and cd into it, parents included.
-###   mkcd ~/src/new/project
+###   mdcd ~/src/new/project
 ### https://github.com/mattmc3/zephyr/blob/main/functions/mkcd
 mdcd() {
   emulate -L zsh
 
-  [[ -n "${1:-}" ]] || { print -ru2 -- "mkcd: expecting a directory argument"; return 1 }
+  [[ -n "${1:-}" ]] || { print -ru2 -- "mdcd: expecting a directory argument"; return 1 }
   mkdir -p -- "$1" && builtin cd -- "$1"
 }
 mdtmpcd() {

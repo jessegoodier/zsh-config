@@ -45,4 +45,4 @@ zle -N edit-command-line
 bindkey '^X^E' edit-command-line
 
 # Shortcuts
-bindkey -s '^G' 'tmux-sessionizer'
+bindkey -s '^G' 'tmux-sessionizer\n'

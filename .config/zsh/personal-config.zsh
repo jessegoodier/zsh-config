@@ -6,14 +6,17 @@ path_add \
 	"$HOME/bin" \
 	"${HOMEBREW_PREFIX}/opt/grep/libexec/gnubin" \
 	"${HOMEBREW_PREFIX}/share/google-cloud-sdk/bin" \
-	"$HOME/.krew/bin" \
-	"/opt/homebrew/opt/llvm/bin" \
+	"$HOME/.krew/bin"
 
-export LDFLAGS="-L/opt/homebrew/opt/llvm/lib"
-export CPPFLAGS="-I/opt/homebrew/opt/llvm/include"
+if [[ -n $HOMEBREW_PREFIX && -d $HOMEBREW_PREFIX/opt/llvm ]]; then
+	path_add "$HOMEBREW_PREFIX/opt/llvm/bin"
+	export LDFLAGS="${LDFLAGS:--L$HOMEBREW_PREFIX/opt/llvm/lib}"
+	export CPPFLAGS="${CPPFLAGS:--I$HOMEBREW_PREFIX/opt/llvm/include}"
+fi
 
 # --- Shell options ---
 setopt AUTO_CD
+setopt INTERACTIVE_COMMENTS  # treat # as comments at the prompt (bash-like)
 alias ...='cd ../..'
 alias ....='cd ../../..'
 
@@ -40,8 +43,6 @@ zsh-defer -c "
 unset _omz_plugins
 
 # --- Editor & aliases ---
-export EDITOR='vim'
-export VISUAL='vim'
 alias vi='vim'
 alias curl='noglob curl'
 
@@ -96,7 +97,9 @@ _kube_prompt() {
 	ctx=${ctx#${KUBE_CONTEXT_PREFIX:-}}
 	ns=${out#*$'\t'}
 	[[ -z $ns ]] && ns=default
-	[[ -n $ctx ]] && KUBE_INFO="%F{cyan}${ctx}/${ns}%f " || KUBE_INFO=
+	ctx=${ctx//[[:cntrl:]]/}
+	ns=${ns//[[:cntrl:]]/}
+	[[ -n $ctx ]] && KUBE_INFO="%F{cyan}${ctx//\%/%%}/${ns//\%/%%}%f " || KUBE_INFO=
 }
 add-zsh-hook precmd _kube_prompt
 zsh-defer -c '_KUBE_PROMPT_READY=1; _kube_prompt; zle && zle reset-prompt'

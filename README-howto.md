@@ -82,9 +82,9 @@ Three layers, last writer wins:
 
 ## 4. What loads when
 
-- **Eager:** gitstatus, zsh-defer, ez-compinit (queues `compdef`; real `compinit` on first prompt), zsh-completions, the `config/*.zsh` modules.
-- **Deferred (`zsh-defer`):** fzf-tab, autosuggestions, history-substring-search, colored-man-pages, zsh-patina, overlay alias packs.
-- **Lazy:** fzf widgets (Ctrl-R / Ctrl-T / Alt-C), `zoxide`.
+- **Eager:** gitstatus, zsh-defer, ez-compinit (queues `compdef`; real `compinit` on first prompt), zsh-completions, history-substring-search, the `config/*.zsh` modules, and zoxide if installed.
+- **Deferred (`zsh-defer`):** fzf-tab, autosuggestions, zsh-patina, overlay alias packs.
+- **Lazy:** fzf widgets (Ctrl-R / Ctrl-T / Alt-C).
 
 That split is what keeps first prompt snappy. Put slow or opinionated work in the overlay and `zsh-defer` it.
 
@@ -110,11 +110,11 @@ zsh-bench needs the prompt to contain the hostname or the last path component. T
 
 ## Scheduled OneDrive backup
 
-`scripts/backup_to_onedrive.sh` tars this whole repo (including gitignored secrets like `.zsh-config-private.zsh`, excluding `.venv`, `.git`, and any `target/` build dirs). It finds the repo from the script path and writes `zsh-config-backup_<timestamp>.tgz` into the OneDrive folder that already contains `backups/zsh-config-backups`, keeping the 30 most recent archives.
+`scripts/backup_to_onedrive.sh` archives the working copies of files tracked by Git, excluding `backups/`, `.env*`, and private zsh files. It writes `zsh-config-backup_<timestamp>.tgz` with owner-only permissions into the OneDrive folder that already contains `backups/zsh-config-backups`, keeping the 30 most recent archives.
 
 A launchd agent (`~/Library/LaunchAgents/com.jessegoodier.zsh-config-backup.plist`) runs it every 6 hours and on login. Logs: `~/Library/Logs/zsh-config-backup.log`.
 
-Each archive also includes the saved zsh history as `zsh-history` at its root. The script uses an exported `HISTFILE` when set, otherwise `${XDG_CACHE_HOME:-$HOME/.cache}/zsh/history`. Missing history is logged and skipped. To restore it, copy `zsh-history` to your zsh history file while zsh sessions are closed. Only history already written to disk is included.
+Shell history and untracked files are excluded. Archives created before this change can still contain history or secrets until removed.
 
 - Force a run now: `launchctl kickstart -k gui/$(id -u)/com.jessegoodier.zsh-config-backup`
 - Check it's loaded: `launchctl print gui/$(id -u)/com.jessegoodier.zsh-config-backup`

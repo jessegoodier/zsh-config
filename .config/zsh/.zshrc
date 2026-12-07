@@ -1,5 +1,8 @@
 # Enable zsh hook management
 autoload -U add-zsh-hook
+if [[ -t 0 ]]; then
+	export GPG_TTY=$(tty)
+fi
 
 # Source plugins
 source "$ZDOTDIR/plugins.zsh"
@@ -11,15 +14,11 @@ for f in $configs; do
 done
 
 # Global tools from ~/.venv stay on PATH, but do not `activate` (that sets
-# VIRTUAL_ENV and makes uv ignore a project .venv). Prefer the cwd venv when
-# present so VS Code/direnv/uv all see the same environment.
+# VIRTUAL_ENV and makes uv ignore a project .venv).
 # -U drops duplicate entries when this file is sourced again.
 typeset -U path
 if [[ -d $HOME/.venv/bin ]]; then
 	path=($HOME/.venv/bin $path)
-fi
-if [[ -r $PWD/.venv/bin/activate ]]; then
-	source "$PWD/.venv/bin/activate"
 fi
 
 # Load personal overlay last (optional). Private secrets stay out of git.
@@ -31,6 +30,11 @@ fi
 # Re-apply after those tasks. Private overlay is not re-sourced here.
 zsh-defer -c "[[ -r $ZSH_CONFIG_DIR/functions.zsh ]] && source $ZSH_CONFIG_DIR/functions.zsh"
 
+if (( $+commands[zoxide] )); then
+	unalias z zi 2>/dev/null
+	eval "$(zoxide init zsh)"
+fi
+
 if [[ -d $HOME/.git-ai/bin ]]; then
 	path=($HOME/.git-ai/bin $path)
 fi
@@ -38,3 +42,6 @@ fi
 if [[ -d $HOME/.antigravity-ide/antigravity-ide/bin ]]; then
 	path=($HOME/.antigravity-ide/antigravity-ide/bin $path)
 fi
+
+# Added by Kiro CLI
+case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="${PATH:+$PATH:}$HOME/.local/bin" ;; esac

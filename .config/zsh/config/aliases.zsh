@@ -1,7 +1,6 @@
 alias bob='bobide'
 alias bobcli="${HOMEBREW_PREFIX}/bin/bob"
 alias bobshell="${HOMEBREW_PREFIX}/bin/bob"
-alias brewup='HOMEBREW_GITHUB_API_TOKEN=$(gh auth token) && brew update && brew upgrade -y'
 alias c=clear
 alias cursor='cursor --classic'
 alias deit='docker exec -i -t'
@@ -33,6 +32,13 @@ alias krrsts='kubectl rollout restart sts'
 export BAT_PAGER='less -R'
 export LESS='-R'
 export PAGER=less
+export LESS_TERMCAP_mb=$'\e[1;31m'
+export LESS_TERMCAP_md=$'\e[1;36m'
+export LESS_TERMCAP_me=$'\e[0m'
+export LESS_TERMCAP_so=$'\e[01;33m'
+export LESS_TERMCAP_se=$'\e[0m'
+export LESS_TERMCAP_us=$'\e[1;32m'
+export LESS_TERMCAP_ue=$'\e[0m'
 unalias hin 2>/dev/null
 unalias hun 2>/dev/null
 unalias hup 2>/dev/null

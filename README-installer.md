@@ -91,11 +91,28 @@ Re-runs sync into the existing clone environment. If `$HOME/.venv` already point
 
 `.zshrc` puts `$HOME/.venv/bin` on `PATH` when that directory exists.
 
+The Python step leaves `~/.envrc` in place. If an earlier installer run moved it, the original may be in that run’s dated `backups/` directory.
+
 ## Homebrew
 
 Before linking, the installer checks for `git`, `fzf`, `eza`, `bat`, `fd`, `cargo`, and `uv`. If any are missing, it asks whether to install them with Homebrew (`cargo` → `rust`).
 
 If `brew` is not on `PATH`, it also looks in `/opt/homebrew/bin`, `/usr/local/bin`, and the Linuxbrew locations. When Homebrew itself is missing, the prompt is to install Homebrew from [brew.sh](https://brew.sh) and then the formulae. `--brew` runs the Homebrew installer with `NONINTERACTIVE=1`.
+
+### Linux: the Brewfile
+
+On Linux (including Omarchy), the Homebrew step then offers to install the taps and formulae from [`backup/Brewfile`](./backup/Brewfile), so the tools and their versions match macOS. It runs `brew bundle install --no-upgrade` on a filtered copy. Casks and `vscode`/`go`/`uv`/`npm`/`krew` lines are left out, and so are the macOS-only formulae listed in `BREWFILE_LINUX_SKIP` near the top of `installer.sh`. If `HOMEBREW_GITHUB_API_TOKEN` is unset and `gh` is logged in, the token comes from `gh auth token`; private taps such as `apptio-pne/prism-arke` need it. A failed entry prints a warning and the installer continues. Re-run `./installer.sh --brew` to retry.
+
+A tap whose repository no longer exists stops `brew bundle` before it installs anything, so remove such lines from the Brewfile.
+
+On Omarchy, mise also provides some of these tools (for example `claude`, `codex`, `gh`, `node`, `uv`). To keep one copy on `PATH`, list them in `disable_tools` in `~/.config/mise/config.toml`:
+
+```toml
+[settings]
+disable_tools = ["claude", "codex", "gh", "node", "uv"]
+```
+
+Homebrew comes before `/usr/bin` on `PATH`, so brew's copies also win over Arch packages that Omarchy installs for its own scripts.
 
 ## Zsh plugins
 
