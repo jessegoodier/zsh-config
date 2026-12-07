@@ -26,7 +26,7 @@ PLUGINS_FILE="$REPO_ROOT/.config/zsh/plugins.zsh"
 PLUGIN_DIR="$REPO_ROOT/.config/zsh/plugins"
 PATINA=(michel-kraemer zsh-patina)
 # Repo paths linked into $HOME alongside the Python venv.
-PYTHON_LINKS=(pyproject.toml .envrc src)
+PYTHON_LINKS=(pyproject.toml src)
 BREW_PATHS=(/opt/homebrew/bin/brew /usr/local/bin/brew "$HOME/.linuxbrew/bin/brew" /home/linuxbrew/.linuxbrew/bin/brew)
 # Installed on Linux by the brew step (formulae and taps only).
 BREWFILE="$REPO_ROOT/backup/Brewfile"
@@ -144,6 +144,10 @@ install_pair() {
 	local src=${1:A} dest=$2
 	if already_linked "$src" "$dest"; then
 		record SKIPPED "$dest -> $src (already linked)"
+		return
+	fi
+	if [[ ! -e $src ]]; then
+		record SKIPPED "$dest -> $src (source missing)"
 		return
 	fi
 	if exists $dest; then
@@ -470,7 +474,11 @@ install_python_venv() {
 	# it in place, then link ~/.venv at that directory.
 	local venv="$REPO_ROOT/.venv" name
 	run_loud env -u VIRTUAL_ENV UV_PROJECT_ENVIRONMENT="$venv" uv --directory "$REPO_ROOT" sync
-	install_pair "$venv" "$HOME/.venv"
+	if (( DRY_RUN )) && [[ ! -d $venv ]]; then
+		print -r -- "Would link $HOME/.venv -> $venv after uv sync creates it."
+	else
+		install_pair "$venv" "$HOME/.venv"
+	fi
 	for name in $PYTHON_LINKS; do
 		install_pair "$REPO_ROOT/$name" "$HOME/$name"
 	done

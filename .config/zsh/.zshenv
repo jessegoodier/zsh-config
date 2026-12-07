@@ -15,7 +15,7 @@ export ZSH_PATINA_PATH="$ZSH_PLUGIN_DIR/zsh-patina/target/release/zsh-patina"
 
 # Tools configuration directories
 export CARGO_BIN_HOME="$HOME/.cargo/bin"
-export PNPM_HOME="$XDG_DATA_HOME/pnpm/bin/bin/bin"
+export PNPM_HOME="${PNPM_HOME:-$XDG_DATA_HOME/pnpm}"
 
 # ATAC configuration
 export ATAC_CONFIG_DIR="$XDG_CONFIG_HOME/atac"
@@ -37,7 +37,6 @@ export EDITOR=nvim
 export VISUAL=$EDITOR
 export PAGER=less
 export MANPAGER=$PAGER
-export GPG_TTY=$(tty)
 
 # Cursor theme and size
 export XCURSOR_THEME=Bibata-Modern-Classic
@@ -72,4 +71,5 @@ path_add() {
 path_add \
 	"$XDG_BIN_HOME" \
 	"${HOMEBREW_PREFIX:-/opt/homebrew}/opt/rustup/bin" \
+	"$PNPM_HOME/bin" \
 	"$PNPM_HOME"

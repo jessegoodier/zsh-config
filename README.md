@@ -61,7 +61,6 @@ Cloned on first use into `$ZDOTDIR/plugins` (gitignored). `update-plugin` refres
 - [fzf-tab](https://github.com/Aloxaf/fzf-tab) — interactive fzf completion menu
 - [zsh-autosuggestions](https://github.com/zsh-users/zsh-autosuggestions) — fish-like history-based suggestions
 - [zsh-history-substring-search](https://github.com/zsh-users/zsh-history-substring-search) — search history by substring
-- [colored-man-pages](https://github.com/houssamouhra/colored-man-pages) — colored man pages
 - [zsh-patina](https://github.com/michel-kraemer/zsh-patina) — fast syntax highlighting
 
 Vendored snippets (shipped in-tree, not cloned): [ohmyzsh git](https://github.com/ohmyzsh/ohmyzsh/tree/master/plugins/git), [kubectl](https://github.com/ohmyzsh/ohmyzsh/tree/master/plugins/kubectl).

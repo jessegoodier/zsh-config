@@ -8,7 +8,7 @@
 
 ## How `z` (zoxide) works
 
-Zoxide is a **smarter `cd`** that learns your most-visited directories. The lazy-loader in [`functions.zsh:35-39`](.config/zsh/config/functions.zsh:35) — `unset -f z; eval "$(zoxide init zsh)"` — means it pays zero startup cost: the full zoxide shell integration (including completions and the `__zoxide_*` internals) is injected the very first time you type `z`.
+Zoxide tracks your most-visited directories so you can jump to them with `z`. When zoxide is installed, [`.zshrc`](.config/zsh/.zshrc) initializes its directory hook and completions at startup.
 
 **How the frecency algorithm works:**
 
@@ -57,7 +57,7 @@ Zoxide is a **smarter `cd`** that learns your most-visited directories. The lazy
 | Key         | Action                                                                                          |
 | ----------- | ----------------------------------------------------------------------------------------------- |
 | `Ctrl+R`    | Fuzzy search shell history (exact match, reverse order)                                         |
-| `Ctrl+T`    | Fuzzy find files (multi-select; `Ctrl+O` opens in nvim)                                         |
+| `Ctrl+T`    | Fuzzy find files (multi-select; `Ctrl+O` opens in `$EDITOR`)                                     |
 | `Alt+C`     | Fuzzy cd into a subdirectory (with tree preview)                                                |
 | `Shift+Tab` | Accept zsh-autosuggestion (from [`personal-config.zsh:47`](.config/zsh/personal-config.zsh:47)) |
 

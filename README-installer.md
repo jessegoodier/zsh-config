@@ -91,6 +91,8 @@ Re-runs sync into the existing clone environment. If `$HOME/.venv` already point
 
 `.zshrc` puts `$HOME/.venv/bin` on `PATH` when that directory exists.
 
+The Python step leaves `~/.envrc` in place. If an earlier installer run moved it, the original may be in that run’s dated `backups/` directory.
+
 ## Homebrew
 
 Before linking, the installer checks for `git`, `fzf`, `eza`, `bat`, `fd`, `cargo`, and `uv`. If any are missing, it asks whether to install them with Homebrew (`cargo` → `rust`).

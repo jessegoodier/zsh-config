@@ -40,5 +40,20 @@ jobs:
       - name: Zsh syntax
         run: |
           sudo apt-get install -y --no-install-recommends zsh
-          git ls-files installer.sh '.config/zsh/*.zsh' '.config/zsh/.zshrc' '.config/zsh/.zshenv' .zshenv \
+          git ls-files installer.sh '.config/zsh/*.zsh' '.config/zsh/.zshrc' '.config/zsh/.zshenv' '.config/zsh/.zprofile' .zshenv \
             | xargs -n1 zsh -n
+      - name: Installer preserves files when a source is missing
+        run: |
+          scratch=$(mktemp -d)
+          trap 'rm -rf "$scratch"' EXIT
+          mkdir -p "$scratch"/{bin,home/src,repo/.config}
+          cp installer.sh .zshenv pyproject.toml "$scratch/repo/"
+          printf 'existing envrc\n' > "$scratch/home/.envrc"
+          printf 'existing source\n' > "$scratch/home/src/keep"
+          printf '#!/bin/sh\nmkdir -p "$UV_PROJECT_ENVIRONMENT"\n' > "$scratch/bin/uv"
+          chmod +x "$scratch/bin/uv"
+          HOME="$scratch/home" PATH="$scratch/bin:$PATH" zsh -f "$scratch/repo/installer.sh" --python
+          test "$(cat "$scratch/home/.envrc")" = "existing envrc"
+          test ! -L "$scratch/home/.envrc"
+          test "$(cat "$scratch/home/src/keep")" = "existing source"
+          test -L "$scratch/home/.venv"
