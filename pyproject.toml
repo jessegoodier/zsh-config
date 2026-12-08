@@ -5,11 +5,11 @@ description = "python tools for my profile"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
-    "boto3>=1.43.123",
-    "botocore[crt]>=1.43.123",
-    "fastmcp>=4.1.4",
-    "pygithub>=2.10.0",
-    "pyyaml>=6.0.3",
+    "boto3>=1.44.19",
+    "botocore[crt]>=1.44.19",
+    "fastmcp>=4.2.7",
+    "pygithub>=2.11.0",
+    "pyyaml>=6.0.4",
     "requests>=2.34.2",
     "rich>=15.0.0",
     "urllib3>=2.8.0",
@@ -18,9 +18,9 @@ dependencies = [
 [dependency-groups]
 dev = [
     "pre-commit>=4.7.0",
-    "pyrefly>=1.4.0",
+    "pyrefly>=1.5.2",
     "pytest>=9.2.0",
-    "ruff>=0.17.3",
+    "ruff>=0.17.6",
 ]
 
 [tool.uv]

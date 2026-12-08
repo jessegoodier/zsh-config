@@ -167,7 +167,9 @@ def run_aws_sso_login(profile: str) -> int:
     aws = shutil.which("aws")
     if aws is None:
         raise SystemExit("aws is not on PATH")
-    return subprocess.run([aws, "sso", "login", "--profile", profile]).returncode
+    return subprocess.run(
+        [aws, "sso", "login", "--profile", profile], check=False
+    ).returncode
 
 
 def main(argv: list[str] | None = None) -> int:
