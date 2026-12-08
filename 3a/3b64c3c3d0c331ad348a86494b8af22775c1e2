@@ -1,0 +1,33 @@
+scripts/aws_sso_helper.py
+  s_537818d44f95ef::t_e11a142209ae3a 161-162
+  s_537818d44f95ef::t_95b1954fd0fa51 1-126,129-160,163-211
+  s_537818d44f95ef::t_248dfdab0e15de 127-128
+AGENTS.md
+  s_87b00e42bc1486::t_925b7e255cb10d 1-3
+.config/zsh/config/functions.zsh
+  s_537818d44f95ef::t_0eb9658f8ef277 484-491
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3a3b64c3c3d0c331ad348a86494b8af22775c1e2",
+  "prompts": {},
+  "sessions": {
+    "s_537818d44f95ef": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "59f8ac12-7c33-41fd-9a67-b560798f8e7b",
+        "model": "grok-4.7"
+      },
+      "human_author": "jesse goodier <31039225+jessegoodier@users.noreply.github.com>"
+    },
+    "s_87b00e42bc1486": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "635b6173-6217-468d-9104-340addecab52",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "jesse goodier <31039225+jessegoodier@users.noreply.github.com>"
+    }
+  }
+}
