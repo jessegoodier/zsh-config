@@ -1,0 +1,39 @@
+.config/zsh/plugins.zsh
+  s_61e58740e45fda::t_4f748ee4f13be8 170-209,212-224,226,228-229
+  s_61e58740e45fda::t_6b50ba44daec29 168-169
+  s_61e58740e45fda::t_fb8d4bd9a48e6a 230-232
+README-howto.md
+  s_61e58740e45fda::t_4f748ee4f13be8 65-71
+  s_61e58740e45fda::t_c1e8695fc52566 72-74
+.config/zsh/.zshrc
+  s_50cd6055eb7d18::t_2c6d444d6b78b2 51-55
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "20663768edbed54b047289d49b6838c7a7571dbf",
+  "prompts": {},
+  "humans": {
+    "h_cca6aa2712613d": {
+      "author": "jesse goodier <31039225+jessegoodier@users.noreply.github.com>"
+    }
+  },
+  "sessions": {
+    "s_50cd6055eb7d18": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "847ee624-d5f2-451f-9b47-fd4f3f61e65d",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": null
+    },
+    "s_61e58740e45fda": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1e6e8-1bc6-7ae0-93e0-b5a5d267f19e",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": null
+    }
+  }
+}
