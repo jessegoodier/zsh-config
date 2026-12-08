@@ -1,0 +1,16 @@
+.config/zsh/config/prompt.zsh
+  h_cca6aa2712613d 97-204
+iterm2/zsh-config.json
+  h_cca6aa2712613d 507,678,720
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5e4ec121e5940de4f66ca6e58203f200f4cf0606",
+  "prompts": {},
+  "humans": {
+    "h_cca6aa2712613d": {
+      "author": "jesse goodier <31039225+jessegoodier@users.noreply.github.com>"
+    }
+  }
+}
