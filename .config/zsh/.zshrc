@@ -48,3 +48,8 @@ fi
 
 # Added by Kiro CLI
 case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="${PATH:+$PATH:}$HOME/.local/bin" ;; esac
+
+# T3 Code desktop app installs its `t3` CLI launcher here
+if [[ -d $HOME/.t3/bin ]]; then
+	path=($HOME/.t3/bin $path)
+fi
