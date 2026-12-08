@@ -62,6 +62,17 @@ echo $ZDOTDIR    # should be ~/.config/zsh
 update-plugin    # later: refresh clones (skips the vendored OMZ snippets)
 ```
 
+Plugins track their latest stable semver release tag (ignoring prereleases) when
+available, and fall back to fast-forwarding the default branch for untagged repos
+or plugins listed in `ZSH_PLUGIN_BRANCH_TRACK` (`gitstatus`). Plugins also update
+in the background on the first shell launch every 24 hours, rebuilding
+`zsh-patina` when its version changes or a previous build failed; open a new
+shell after an update to load the new plugin code. Simultaneous terminals share a
+lock and timestamp. Failed attempts retry after 24 hours, or you can run
+`update-plugin` manually. Output is saved to
+`${XDG_STATE_HOME:-$HOME/.local/state}/zsh/plugin-update.log`. Local edits and
+unpushed commits in plugin clones are preserved.
+
 ## 3. Make it yours
 
 Three layers, last writer wins:
