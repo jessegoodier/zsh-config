@@ -97,7 +97,7 @@ precmd() {
 
 PROMPT=$'\n${KUBE_INFO}%B%F{blue}${PATH_INFO}%f%b ${GIT_INFO}\n${CMD_STATUS} '
 RPROMPT=
-PROMPT_EOL_MARK='↩'
+PROMPT_EOL_MARK=''
 
 # --- Terminal title: (<app>) <cwd> <short-host> ---
 # Standard OSC 0 sets the title in terminals that honor it. iTerm2 ignores
