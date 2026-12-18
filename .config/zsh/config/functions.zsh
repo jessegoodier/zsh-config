@@ -482,10 +482,11 @@ pypi_lookup() {
   curl -fsS "https://pypi.org/pypi/${1:?usage: pypi_lookup <package>}/json" | jq -r .info.version
 }
 
-# Sign in an AWS profile. credsd SSO opens the device page with the code filled in.
+# Sign in an AWS profile. credsd SSO opens the device page with the code filled in;
+# profiles with op_otp_item get their MFA code from 1Password.
 #   aws-sso-helper --profile data-science-admin
 aws-sso-helper() {
-  local script="$HOME/git-jesse/zsh-config/scripts/aws_sso_helper.py"
+  local script="$HOME/.aws/aws_sso_helper.py"
   [[ -f $script ]] || { print -ru2 -- "aws-sso-helper: missing $script"; return 1 }
   "$script" "$@"
 }
