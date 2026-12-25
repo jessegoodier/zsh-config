@@ -5,9 +5,11 @@ description = "python tools for my profile"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
+    "aiohttp>=3.14.5",
     "boto3>=1.44.19",
     "botocore[crt]>=1.44.19",
     "fastmcp>=4.2.7",
+    "kubernetes>=37.0.3",
     "pygithub>=2.11.0",
     "pyyaml>=6.0.4",
     "requests>=2.34.2",

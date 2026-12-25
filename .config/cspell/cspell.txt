@@ -433,6 +433,7 @@ regr
 reingested
 relabelings
 relativenumber
+remediations
 replicaset
 replicasets
 replicatedhq
