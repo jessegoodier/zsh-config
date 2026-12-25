@@ -71,5 +71,6 @@ path_add() {
 path_add \
 	"$XDG_BIN_HOME" \
 	"${HOMEBREW_PREFIX:-/opt/homebrew}/opt/rustup/bin" \
+	"${KREW_ROOT:-$HOME/.krew}/bin" \
 	"$PNPM_HOME/bin" \
 	"$PNPM_HOME"

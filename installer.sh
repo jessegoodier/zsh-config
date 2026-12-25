@@ -17,7 +17,7 @@ SCRIPT_NAME="${0:t}"
 # --- configuration ---
 
 # command:formula pairs checked before linking.
-TOOLS=(git:git fzf:fzf eza:eza bat:bat fd:fd cargo:rust uv:uv)
+TOOLS=(git:git fzf:fzf eza:eza bat:bat fd:fd cargo:rust uv:uv kubectl-krew:krew)
 # Files zsh stops reading once ZDOTDIR is set. Copied, not moved.
 SHADOWED=(.zprofile .zlogin .zlogout)
 # Plugins are listed as `plugin-path <owner> <repo>` lines in plugins.zsh;
@@ -257,8 +257,9 @@ offer_brew_packages() {
 	return 0
 }
 
-# Linux only: install the Brewfile's taps and formulae so the toolchain matches
-# macOS. Casks and vscode/go/uv/npm/krew lines are dropped; most casks are macOS apps.
+# Linux only: install the Brewfile's taps, formulae, and krew plugins so the
+# toolchain matches macOS. Casks and vscode/go/uv/npm lines are dropped; most
+# casks are macOS apps.
 offer_brewfile() {
 	[[ $(uname -s) == Linux ]] || return 0
 	if [[ ! -r $BREWFILE ]]; then
@@ -271,14 +272,15 @@ offer_brewfile() {
 	fi
 
 	local -a lines
-	lines=(${(f)"$(grep -E '^(tap|brew) ' -- "$BREWFILE" || true)"})
+	lines=(${(f)"$(grep -E '^(tap|brew|krew) ' -- "$BREWFILE" || true)"})
 	local name
 	for name in $BREWFILE_LINUX_SKIP; do
 		lines=(${lines:#brew\ \"$name\"*})
 	done
 	local -a formulae=(${(M)lines:#brew\ *})
-	print "Brewfile: $BREWFILE ($#formulae formulae; casks and macOS-only formulae skipped)"
-	confirm brew "Install the Brewfile formulae with Homebrew?" || return 0
+	local -a krew_plugins=(${(M)lines:#krew\ *})
+	print "Brewfile: $BREWFILE ($#formulae formulae, $#krew_plugins krew plugins; casks and macOS-only formulae skipped)"
+	confirm brew "Install the Brewfile formulae and krew plugins with Homebrew?" || return 0
 
 	local tmp
 	tmp=$(mktemp "${TMPDIR:-/tmp}/zsh-config-Brewfile.XXXXXX")

@@ -5,8 +5,7 @@ path_add \
 	"$HOME/go/bin" \
 	"$HOME/bin" \
 	"${HOMEBREW_PREFIX}/opt/grep/libexec/gnubin" \
-	"${HOMEBREW_PREFIX}/share/google-cloud-sdk/bin" \
-	"$HOME/.krew/bin"
+	"${HOMEBREW_PREFIX}/share/google-cloud-sdk/bin"
 
 if [[ -n $HOMEBREW_PREFIX && -d $HOMEBREW_PREFIX/opt/llvm ]]; then
 	path_add "$HOMEBREW_PREFIX/opt/llvm/bin"
