@@ -7,6 +7,16 @@ unsetopt MENU_COMPLETE LIST_BEEP
 # without loading bashcompinit, so tab fails with "command not found: _bash_complete".
 autoload -Uz bashcompinit && bashcompinit
 
+# clap-based CLIs (just) ship `_<cmd>`, which sources `<CMD>_COMPLETE=zsh <cmd>` to
+# define _clap_dynamic_completer_<cmd> and rebind compdef to it. ez-compinit persists
+# that rebinding in zcompdump, so new shells call the completer before `_<cmd>` has
+# defined it: "command not found: _clap_dynamic_completer_just". Route it through
+# `_<cmd>`, which defines the real completer (replacing this stub) and calls it.
+for _clap_cmd in just; do
+	functions[_clap_dynamic_completer_$_clap_cmd]="_$_clap_cmd \"\$@\""
+done
+unset _clap_cmd
+
 zstyle ':completion:*:git-checkout:*' sort false
 zstyle ':completion:*:descriptions' format '[%d]'
 zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
