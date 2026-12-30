@@ -239,4 +239,5 @@ __marimo__/
 claude.sh
 *.key*
 .gitconfig
+.config/git/config.local
 .config/zsh/.zcompcache/

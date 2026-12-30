@@ -53,3 +53,15 @@ case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="${PATH:+$PATH:}$HOM
 if [[ -d $HOME/.t3/bin ]]; then
 	path=($HOME/.t3/bin $path)
 fi
+
+# Omarchy agent-account dispatchers (claude, codex, grok) must come first on
+# PATH so `omarchy agent account use` takes effect; mirrors Omarchy's bash hook.
+# Runs before each prompt so later PATH prepends (deferred plugins) can't win.
+if [[ -d $HOME/.local/state/omarchy/agent-accounts/bin ]]; then
+	_omarchy_agent_accounts_first() {
+		local dir=$HOME/.local/state/omarchy/agent-accounts/bin
+		[[ ${path[1]} == $dir ]] || path=($dir ${path:#$dir})
+	}
+	_omarchy_agent_accounts_first
+	add-zsh-hook precmd _omarchy_agent_accounts_first
+fi
