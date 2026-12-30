@@ -118,7 +118,8 @@ tar-cwd() {
 		echo "${C_CYAN}📦 tar-cwd${C_NC}: Archive the current directory into the parent folder."
 		echo "Usage: ${C_YELLOW}tar-cwd${C_NC}"
 		echo "Skips: .venv, node_modules, and similar dependency/cache dirs."
-		echo "Includes: .git, vendor, and build output directories."
+		echo "Includes: .git and vendor."
+		echo "In ~/projects/quark8s, also skips Cargo target directories and service binaries."
 		return 0
 	fi
 
@@ -156,6 +157,15 @@ tar-cwd() {
 		--exclude='.bundle'
 		--exclude='.gradle'
 	)
+
+	if [[ "${PWD:A}" == "${HOME:A}/projects/quark8s" ]]; then
+		excludes+=(
+			--exclude='target'
+			--exclude="$dir_name/services/bedrock-finops-proxy/bedrock-finops-proxy"
+			--exclude="$dir_name/services/github-credential-provider/github-credential-provider"
+			--exclude="$dir_name/services/workspace-gateway/workspace-gateway"
+		)
+	fi
 
 	echo "${C_CYAN}Archiving ${C_YELLOW}${dir_name}${C_CYAN} → ${C_YELLOW}${archive}${C_NC}"
 	if tar -czvf "$archive" \
