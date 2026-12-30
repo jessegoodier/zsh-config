@@ -1,0 +1,25 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests"
+  ],
+  "dependencyDashboard": {
+    "enabled": true,
+    "header": "The Monday update-dependencies workflow handles Python and GitHub Actions. Check for an existing PR before selecting an update here."
+  },
+  "dependencyDashboardApproval": true,
+  "minimumReleaseAge": "2 days",
+  "packageRules": [
+    {
+      "matchManagers": [
+        "pep621"
+      ],
+      "matchPackageNames": [
+        "boto3",
+        "botocore"
+      ],
+      "groupName": "AWS SDK for Python"
+    }
+  ]
+}
