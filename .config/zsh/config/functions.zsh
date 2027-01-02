@@ -182,6 +182,14 @@ tar-cwd() {
 	fi
 }
 
+# Find folders by name under the current directory and show each one's
+# last commit and last edited file.
+#   find-last-edit src
+#   find-last-edit -a config   (also search hidden folders, ~/Library, etc.)
+find-last-edit() {
+	"$ZDOTDIR/scripts/find_last_edit.py" "$@"
+}
+
 # Inspect a port and optionally terminate the process using it
 port() {
 	if [[ "$1" == "help" || "$1" == "-h" || -z "$1" ]]; then
